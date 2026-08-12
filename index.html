@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIMBOZ — The Order of the Swamp</title>
+<meta name="description" content="When the Nexus fell, Chaos split the Swamp. What climbed out was neither. The Record of the Order of the Swamp.">
+<link rel="icon" href="assets/apechurch_logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#070a07;
+    --coal:#0c100c;
+    --moss:#101710;
+    --green:#9be31e;
+    --green-deep:#39ff6e;
+    --green-dim:#1f7a3d;
+    --gold:#a18a52;
+    --gold-bright:#cfb578;
+    --parchment:#e5dbca;
+    --parchment-dim:#b9ae97;
+    --rule:rgba(161,138,82,.35);
+    --ape:#0054fa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--parchment);
+    font-family:'IM Fell English',serif;
+    font-size:19px;
+    line-height:1.75;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--green-dim);color:var(--parchment)}
+
+  .smallcaps{font-family:'Cinzel',serif;letter-spacing:.35em;text-transform:uppercase;font-size:.72rem;color:var(--gold)}
+  h1,h2,h3{font-family:'Cinzel Decorative',serif;font-weight:700;color:var(--parchment)}
+  .rule{width:min(340px,60%);height:22px;margin:2.2rem auto;display:block;opacity:.85}
+  .num{font-family:'Cinzel',serif;color:var(--gold);font-size:.8rem;letter-spacing:.3em}
+
+  nav{
+    position:fixed;inset:0 0 auto 0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1rem 2rem;
+    background:linear-gradient(rgba(7,10,7,.92),rgba(7,10,7,.75) 70%,transparent);
+    border-bottom:1px solid rgba(161,138,82,.18);
+    backdrop-filter:blur(6px);
+  }
+  .navmark{display:flex;align-items:center;gap:.75rem;text-decoration:none}
+  .navmark img{width:30px;height:30px;object-fit:contain}
+  .navmark span{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.45em;color:var(--parchment);font-size:.95rem}
+  nav ul{display:flex;gap:1.8rem;list-style:none}
+  nav a{color:var(--parchment-dim);text-decoration:none;font-family:'Cinzel',serif;font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;transition:color .25s}
+  nav a:hover{color:var(--green)}
+  @media(max-width:1000px){nav ul{display:none}}
+
+  header{
+    position:relative;min-height:100svh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:7rem 1.5rem 4rem;
+    isolation:isolate;
+  }
+  header .bg{
+    position:absolute;inset:0;z-index:-3;
+    background:url('assets/hero_poster.jpg') center 30%/cover no-repeat;
+    filter:saturate(.85) brightness(.75);
+  }
+  header video{
+    position:absolute;inset:0;z-index:-2;
+    width:100%;height:100%;object-fit:cover;object-position:center 30%;
+    filter:saturate(.85) brightness(.75);
+  }
+  header .veil{
+    position:absolute;inset:0;z-index:-1;
+    background:
+      radial-gradient(ellipse at 50% 42%,transparent 0%,rgba(7,10,7,.55) 62%,rgba(7,10,7,.97) 100%),
+      linear-gradient(rgba(7,10,7,.5),transparent 30%,transparent 60%,var(--ink) 98%);
+  }
+  header .hero-logo{width:64px;height:64px;object-fit:contain;margin-bottom:1.6rem;filter:drop-shadow(0 0 18px rgba(155,227,30,.45))}
+  header h1{
+    font-size:clamp(3.2rem,10vw,8.5rem);
+    font-weight:900;line-height:.95;
+    color:var(--parchment);
+    text-shadow:0 0 60px rgba(155,227,30,.25),0 2px 0 rgba(0,0,0,.6);
+  }
+  header .sub{
+    font-family:'Cinzel',serif;letter-spacing:.5em;text-transform:uppercase;
+    color:var(--gold-bright);font-size:clamp(.65rem,1.6vw,.95rem);margin-top:1.4rem;
+  }
+  header .motto{
+    margin-top:2.6rem;max-width:34rem;font-style:italic;color:var(--parchment-dim);font-size:1.05rem;
+  }
+  .down{margin-top:3rem;color:var(--gold);font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.4em;text-decoration:none;animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(8px)}}
+
+  section{padding:6.5rem 1.5rem;position:relative}
+  .wrap{max-width:900px;margin:0 auto}
+  .wide{max-width:1200px;margin:0 auto}
+  section h2{font-size:clamp(2rem,5vw,3.6rem);text-align:center;margin:.8rem 0 0}
+  .kicker{display:block;text-align:center}
+  .scripture{margin-top:2.6rem}
+  .scripture p{margin-bottom:1.5rem}
+  .scripture p:first-of-type::first-letter{
+    font-family:'Cinzel Decorative',serif;font-size:3.4em;float:left;
+    line-height:.82;padding:.08em .12em 0 0;color:var(--gold-bright);
+  }
+  .verse{
+    border-left:2px solid var(--gold);padding:.4rem 0 .4rem 1.6rem;margin:2.4rem 0;
+    font-style:italic;color:var(--parchment-dim);font-size:1.12rem;
+  }
+  em{color:var(--gold-bright)}
+  .green{color:var(--green)}
+
+  #congregation{background:linear-gradient(var(--ink),var(--coal) 20%,var(--coal) 80%,var(--ink))}
+  .gallery{
+    margin-top:3.5rem;display:grid;gap:2.2rem;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  }
+  .saint{
+    background:var(--moss);
+    border:1px solid var(--rule);
+    padding:1rem 1rem 1.6rem;
+    text-align:center;
+    position:relative;
+    transition:transform .35s,border-color .35s,box-shadow .35s;
+  }
+  .saint:hover{transform:translateY(-6px);border-color:var(--gold);box-shadow:0 12px 50px rgba(155,227,30,.08)}
+  .saint::before,.saint::after{
+    content:'✦';position:absolute;top:.35rem;color:var(--gold);font-size:.7rem;opacity:.7;
+  }
+  .saint::before{left:.6rem}.saint::after{right:.6rem}
+  .saint img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;filter:contrast(1.02)}
+  .saint h3{font-size:1.05rem;margin-top:1.2rem;letter-spacing:.06em}
+  .saint .station{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--green);margin-top:.45rem}
+  .saint .epitaph{font-style:italic;color:var(--parchment-dim);font-size:.92rem;margin-top:.8rem;padding:0 .6rem}
+
+  /* council of twelve */
+  #council{background:var(--ink)}
+  .council-grid{
+    margin-top:3.5rem;display:grid;gap:1.6rem;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  }
+  .elder{
+    background:var(--moss);border:1px solid var(--rule);
+    text-align:center;padding:.8rem .8rem 1.4rem;
+    transition:transform .35s,border-color .35s,box-shadow .35s;
+  }
+  .elder:hover{transform:translateY(-6px);border-color:var(--green);box-shadow:0 12px 50px rgba(155,227,30,.12)}
+  .elder img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+  .elder h3{font-family:'Cinzel',serif;font-weight:700;font-size:.95rem;letter-spacing:.18em;text-transform:uppercase;margin-top:1rem}
+  .elder .tid{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.25em;color:var(--gold);margin-top:.3rem}
+  .elder .seat{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--green);margin-top:.5rem}
+  .elder .epitaph{font-style:italic;color:var(--parchment-dim);font-size:.88rem;margin-top:.7rem;padding:0 .4rem}
+
+  .plate{position:relative;min-height:72vh;display:flex;align-items:flex-end;isolation:isolate;padding:6rem 1.5rem 4.5rem}
+  .plate .bg{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;filter:saturate(.9) brightness(.8)}
+  .plate .veil{position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--ink),transparent 28%,transparent 55%,rgba(7,10,7,.92) 92%,var(--ink))}
+  .plate .caption{max-width:820px;margin:0 auto;text-align:center}
+  .plate h2{margin-bottom:1.4rem}
+
+  /* two missions */
+  .paths{margin-top:3.2rem;display:grid;gap:1.8rem;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .path{border:1px solid var(--rule);background:var(--coal);padding:2.6rem 2.2rem;position:relative}
+  .path.descent{border-color:rgba(155,227,30,.3)}
+  .path .pk{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+  .path h3{font-size:1.3rem;margin-top:.7rem}
+  .path p{margin-top:1rem;color:var(--parchment-dim);font-size:.98rem}
+  .path .pay{margin-top:1.6rem;padding-top:1.4rem;border-top:1px solid var(--rule);font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}
+  .path .pay b{color:var(--green);font-weight:700}
+  .path.descent .pay b{color:var(--gold-bright)}
+
+  .triptych{margin-top:3.2rem;display:grid;gap:1px;background:var(--rule);grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border:1px solid var(--rule)}
+  .panel{background:var(--coal);padding:2.4rem 1.8rem}
+  .panel .num{display:block;margin-bottom:1rem}
+  .panel h3{font-family:'Cinzel',serif;font-weight:700;font-size:.95rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-bright)}
+  .panel p{margin-top:1rem;font-size:.98rem;color:var(--parchment-dim)}
+
+  /* first entry */
+  #first{background:var(--coal)}
+  .first-grid{margin-top:3rem;display:grid;gap:3rem;grid-template-columns:1fr 1.2fr;align-items:center}
+  @media(max-width:820px){.first-grid{grid-template-columns:1fr}}
+  .first-grid img{width:100%;border:1px solid var(--gold);display:block}
+  .record-strip{margin-top:4rem}
+  .record-strip .strip{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:1.6rem}
+  .record-strip .strip figure{text-align:center}
+  .record-strip .strip img{width:100%;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--rule);display:block;filter:saturate(.92);transition:filter .3s,border-color .3s}
+  .record-strip .strip figure:hover img{filter:saturate(1.05);border-color:var(--green)}
+  .record-strip figcaption{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.22em;color:var(--parchment-dim);margin-top:.5rem}
+
+  #service{background:var(--ink)}
+  .creed{margin-top:2.8rem;display:grid;gap:2.2rem}
+  .creed article{text-align:center;max-width:640px;margin:0 auto}
+  .creed h3{font-family:'Cinzel',serif;letter-spacing:.25em;text-transform:uppercase;font-size:1rem;color:var(--green)}
+  .creed p{margin-top:.8rem;color:var(--parchment-dim)}
+
+  .worlds{margin-top:3rem;display:grid;gap:2.6rem}
+  .world{border-top:1px solid var(--rule);padding-top:2rem}
+  .world h3{font-family:'Cinzel',serif;letter-spacing:.28em;text-transform:uppercase;font-size:1.02rem;color:var(--gold-bright)}
+  .world p{margin-top:1rem;color:var(--parchment-dim)}
+
+  footer{border-top:1px solid var(--rule);padding:4.5rem 1.5rem 3rem;text-align:center;background:var(--ink)}
+  footer .mark img{width:52px;height:52px;object-fit:contain;margin-bottom:1.6rem;filter:drop-shadow(0 0 14px rgba(155,227,30,.35))}
+  footer .no-rockets{font-family:'Cinzel',serif;letter-spacing:.35em;font-size:.8rem;color:var(--parchment);text-transform:uppercase}
+  footer .fine{margin-top:1.8rem;font-size:.8rem;color:var(--parchment-dim);max-width:46rem;margin-left:auto;margin-right:auto;font-style:italic}
+  footer .addr{margin-top:1.6rem;font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.2em;color:var(--gold);word-break:break-all}
+  footer .links{margin-top:1.6rem;display:flex;gap:2rem;justify-content:center;flex-wrap:wrap}
+  footer .links a{color:var(--parchment-dim);font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.3em;text-decoration:none}
+  footer .links a:hover{color:var(--green)}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s ease}
+  .reveal.lit{opacity:1;transform:none}
+
+  /* ===== decoration pass ===== */
+  /* die-cut stickers */
+  .stkr{
+    position:absolute;z-index:5;pointer-events:auto;
+    filter:drop-shadow(0 10px 24px rgba(0,0,0,.55));
+    animation:stkr-float 7s ease-in-out infinite alternate;
+    transition:transform .3s;
+    will-change:transform;
+  }
+  .stkr:hover{transform:scale(1.08) rotate(0deg) !important}
+  @keyframes stkr-float{from{translate:0 0}to{translate:0 -14px}}
+  @media(max-width:900px){.stkr{width:90px !important;opacity:.9}}
+
+  /* ember particles */
+  .embers{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+  .embers i{
+    position:absolute;bottom:-12px;display:block;
+    width:5px;height:5px;border-radius:50%;
+    background:radial-gradient(circle,rgba(155,227,30,.95) 0%,rgba(155,227,30,0) 70%);
+    animation:ember-rise linear infinite;
+  }
+  @keyframes ember-rise{
+    0%{transform:translateY(0) translateX(0);opacity:0}
+    8%{opacity:.9}
+    60%{opacity:.55}
+    100%{transform:translateY(-105vh) translateX(var(--drift,24px));opacity:0}
+  }
+
+  /* candle-flicker on green accents */
+  .green,.saint .station,.elder .seat,.creed h3{animation:flicker 4.2s ease-in-out infinite}
+  @keyframes flicker{
+    0%,100%{opacity:1}
+    41%{opacity:.86}
+    43%{opacity:1}
+    68%{opacity:.9}
+    71%{opacity:1}
+  }
+
+  /* slow ken burns on painted plates */
+  .plate .bg{animation:kenburns 34s ease-in-out infinite alternate}
+  @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+  /* hero logo pulse + h1 sheen */
+  header .hero-logo{animation:logo-pulse 5s ease-in-out infinite}
+  @keyframes logo-pulse{
+    0%,100%{filter:drop-shadow(0 0 14px rgba(155,227,30,.35))}
+    50%{filter:drop-shadow(0 0 30px rgba(155,227,30,.75))}
+  }
+  header h1{
+    text-shadow:none;
+    filter:drop-shadow(0 0 34px rgba(155,227,30,.28)) drop-shadow(0 2px 0 rgba(0,0,0,.55));
+    background:linear-gradient(100deg,var(--parchment) 42%,#fffbe9 50%,var(--parchment) 58%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:sheen 7s ease-in-out infinite;
+  }
+  @keyframes sheen{0%,55%,100%{background-position:120% 0}75%{background-position:-20% 0}}
+
+  @media(prefers-reduced-motion:reduce){
+    .stkr,.embers i,.plate .bg,header .hero-logo,header h1,.green,.saint .station,.elder .seat,.creed h3{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="navmark" href="#top" aria-label="Gimboz home">
+    <img src="assets/apechurch_logo.png" alt="Ape Church mark">
+    <span>GIMBOZ</span>
+  </a>
+  <ul>
+    <li><a href="#record">The Record</a></li>
+    <li><a href="#congregation">Congregation</a></li>
+    <li><a href="#council">The Council</a></li>
+    <li><a href="#purgatory">Purgatory</a></li>
+    <li><a href="#missions">Missions</a></li>
+    <li><a href="#first">The First</a></li>
+    <li><a href="#worlds">The Worlds</a></li>
+  </ul>
+</nav>
+
+<header id="top">
+  <div class="bg"></div>
+  <video autoplay muted playsinline preload="auto" poster="assets/hero_poster.jpg" aria-hidden="true">
+    <source src="assets/church_loadin.mp4" type="video/mp4">
+  </video>
+  <div class="veil"></div>
+  <div class="embers" aria-hidden="true"></div>
+  <img class="hero-logo reveal lit" src="assets/apechurch_logo.png" alt="Ape Church">
+  <span class="smallcaps reveal lit">The Order of the Swamp</span>
+  <h1>GIMBOZ</h1>
+  <p class="sub">Robed &nbsp;·&nbsp; Recorded &nbsp;·&nbsp; Pending</p>
+  <p class="motto">When the Nexus fell, Chaos split the Swamp, and for one night creation and destruction ran in the same water. What climbed out was neither.</p>
+  <a class="down" href="#record">Enter the Record ▾</a>
+</header>
+
+<section id="record">
+  <img class="stkr" src="assets/sticker_pray.png" alt="" style="width:150px;right:4%;top:16%;transform:rotate(8deg)">
+  <div class="wrap">
+    <span class="kicker smallcaps">Chapter the First</span>
+    <h2>The Record of the Split</h2>
+    <svg class="rule" viewBox="0 0 340 22"><line x1="0" y1="11" x2="140" y2="11" stroke="#a18a52" stroke-width="1"/><text x="170" y="16" text-anchor="middle" fill="#a18a52" font-size="14">✦</text><line x1="200" y1="11" x2="340" y2="11" stroke="#a18a52" stroke-width="1"/></svg>
+    <div class="scripture reveal">
+      <p>Before the Church there was the Swamp, and before the Swamp there was nothing worth writing down.</p>
+      <p>The Swamp was the far edge of the Otherside. The Kodas never mapped it. The apes who lived there liked it that way: driftwood, scrap, bad weather, good company. Nothing holy ever happened in the Swamp, which is exactly why it was chosen.</p>
+      <p>Then the Nexus fell. Chaos poured through the portal network, and where it reached the Swamp it did not burn or flood. It <em>split</em>. A rift opened through the middle of the marsh, and for one night the two forces that hold everything together — Soma, which creates, and Chaos, which unmakes — ran into the same water.</p>
+      <p class="verse">Creation and destruction are not supposed to mix. When they do, the lore-keepers say, they produce unstable new energies and phenomena.<br><span class="green">The Swamp produced frogs.</span></p>
+      <p>Four thousand four hundred and forty-four climbed out of the split water already whole: small, damp, unbothered. They did not evolve. They did not hatch. They simply <em>occurred</em> — each one different, each one certain it had always been there. The apes counted them, gave up counting them, and called them <em>Gimboz</em>.</p>
+      <p>A Gimbo is a knot of Soma and Chaos tied so tightly that neither force can win. This is why a Gimbo cannot be predicted, cannot be improved, and cannot be reasoned with. It is also why the Church wanted them.</p>
+      <p>Because the Ape Church had been asking a question no one could answer: <em>if luck decides everything, who decides luck?</em> The Church teaches that fortune is not random — it is <em>selection</em>. Every coin flip is a small judgment. Every lost bet is a verdict. And here, crawling out of a split swamp, was a species made entirely of undecided outcome. Living coin flips. Fate with legs.</p>
+      <p class="verse">The Church did not recruit the Gimboz.<br>The Church <span class="green">recognized</span> them.</p>
+      <p>They were carried from the Swamp through the rift-roads to the cathedral in the dark between worlds, robed, blessed, and entered one by one into the Record. Not as pets. Not as mascots. As congregation — and as <em>guardians</em>. To hold a Gimbo is to hold a seat in the Church itself.</p>
+      <p>They have been serving ever since. They are serving now. <em>One of them is yours.</em></p>
+    </div>
+  </div>
+</section>
+
+<section id="congregation">
+  <img class="stkr" src="assets/sticker_censer.png" alt="" style="width:160px;left:2%;top:5%;transform:rotate(-10deg)">
+  <div class="wide">
+    <span class="kicker smallcaps">Chapter the Second</span>
+    <h2>The Congregation</h2>
+    <svg class="rule" viewBox="0 0 340 22"><line x1="0" y1="11" x2="140" y2="11" stroke="#a18a52" stroke-width="1"/><text x="170" y="16" text-anchor="middle" fill="#a18a52" font-size="14">✦</text><line x1="200" y1="11" x2="340" y2="11" stroke="#a18a52" stroke-width="1"/></svg>
+    <div class="wrap scripture reveal">
+      <p>The Congregation is every Gimbo entered into the Record — all four thousand four hundred and forty-four seats of the Order of the Swamp. It is not an audience. It is an <em>instrument</em>. When the wheel spins, when the tiles drop, when the beam comes down on Friday night, it is the Congregation being read.</p>
+      <p>Every Gimbo holds a station. Some preach. Some fight. Some read omens in dice. Some stick their tongue out at the void, which is also a station. The holiest Gimbo is usually the unluckiest, and the frog that wanders in understanding nothing wins everything. This is not a flaw in the doctrine. This <em>is</em> the doctrine. The Church remembers its stations in oil and gold leaf:</p>
+    </div>
+    <div class="gallery">
+      <figure class="saint reveal">
+        <img src="assets/saint_ordinary.jpg" alt="Painted saint portrait of an ordinary gimbo">
+        <h3>The Ordinary</h3>
+        <div class="station">Saint of the Tongue</div>
+        <p class="epitaph">Holds no rank and needs none. Sticks the tongue out at the void; the void has not yet answered.</p>
+      </figure>
+      <figure class="saint reveal">
+        <img src="assets/saint_pontiff.jpg" alt="Painted papal portrait of the pope gimbo">
+        <h3>The Pontiff</h3>
+        <div class="station">Holiest &amp; Unluckiest</div>
+        <p class="epitaph">Prays hardest, loses everything, keeps praying. The Church's proof that devotion and fortune are separate departments.</p>
+      </figure>
+      <figure class="saint reveal">
+        <img src="assets/saint_warden.jpg" alt="Painted warrior-saint portrait of the karate gimbo">
+        <h3>The Warden</h3>
+        <div class="station">Fist of the Order</div>
+        <p class="epitaph">Discipline in a wrapped white gi. Freezes in crane pose when the light turns; has played dead in prayer and survived.</p>
+      </figure>
+      <figure class="saint reveal">
+        <img src="assets/saint_augur.jpg" alt="Painted mystic portrait of the shaman gimbo">
+        <h3>The Augur</h3>
+        <div class="station">Reader of the Bones</div>
+        <p class="epitaph">Casts the sacred dice and interprets the will therein. Wrong exactly half the time, which the Church considers perfect.</p>
+      </figure>
+      <figure class="saint reveal">
+        <img src="assets/saint_fool.jpg" alt="Painted portrait of the wild holy fool gimbo">
+        <h3>The Fool</h3>
+        <div class="station">Blessed &amp; Oblivious</div>
+        <p class="epitaph">Wandered in from the jungle. Understands nothing. Wins everything. Was raptured mid-blank-stare. The elders say this one is Wild, twelfth of the Council, walking among the flock unrecognized.</p>
+      </figure>
+      <figure class="saint reveal">
+        <img src="assets/saint_idol.jpg" alt="Painted reliquary icon of the golden GIMBOZ idol">
+        <h3>The Idol</h3>
+        <div class="station">The Golden Relic</div>
+        <p class="epitaph">The first and the mold of all others. Gold body, monk's cloak, no recorded miracles — its existence is considered the miracle.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="council">
+  <img class="stkr" src="assets/sticker_idol.png" alt="" style="width:135px;right:3%;top:3.5%;transform:rotate(7deg)">
+  <div class="wide">
+    <span class="kicker smallcaps">Chapter the Third</span>
+    <h2>The Council of Twelve</h2>
+    <svg class="rule" viewBox="0 0 340 22"><line x1="0" y1="11" x2="140" y2="11" stroke="#a18a52" stroke-width="1"/><text x="170" y="16" text-anchor="middle" fill="#a18a52" font-size="14">✦</text><line x1="200" y1="11" x2="340" y2="11" stroke="#a18a52" stroke-width="1"/></svg>
+    <div class="wrap scripture reveal">
+      <p>Of the four thousand four hundred and forty-four that climbed from the split water, twelve came out <em>different</em>. Every other Gimbo is a coin still spinning — undecided, pending, readable only when put at stake. The Twelve landed. Each one climbed out already resolved into a single pure aspect of the Split, and so each one is the only authority on that aspect. They are the exception that lets the doctrine function: you cannot read four thousand spinning coins without twelve that have stopped.</p>
+      <p>They sit above the nave in a ring of twelve stone seats, and they preside — over the games, over the Record, over every descent into Purgatory. They do not vote. They do not argue. Each speaks only on what it embodies, and on those matters its word is final.</p>
+      <p class="verse">One seat is always empty. Wild does not attend.<br>The Church keeps the seat anyway. <span class="green">That is the lesson.</span></p>
+    </div>
+    <div class="council-grid">
+      <figure class="elder reveal">
+        <img src="assets/council_root_3875.jpg" alt="Root — carved living-wood gimbo in the forest">
+        <h3>Root</h3>
+        <div class="tid">GIMBOZ #3875</div>
+        <div class="seat">Seat of Memory</div>
+        <p class="epitaph">Grown of living swampwood, oldest of the Twelve. The Record is carved in his rings. What Root remembers, happened.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_golem_3215.jpg" alt="Golem — mossy stone gimbo with glowing eyes">
+        <h3>Golem</h3>
+        <div class="tid">GIMBOZ #3215</div>
+        <div class="seat">Seat of Patience</div>
+        <p class="epitaph">Cut from rift-stone, moss on his shoulders, cave-light in his eyes. Has not moved in living memory. Presides over waiting, which is work.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_ice_king_1832.jpg" alt="Ice King — translucent ice gimbo under the aurora">
+        <h3>Ice King</h3>
+        <div class="tid">GIMBOZ #1832</div>
+        <div class="seat">Seat of Stillness</div>
+        <p class="epitaph">Carved of clear ice under a frozen aurora. Seals each verdict the moment it lands. What the Ice King freezes, no one — not even the Church — may amend.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_inferno_2347.jpg" alt="Inferno — cracked magma gimbo in a burning land">
+        <h3>Inferno</h3>
+        <div class="tid">GIMBOZ #2347</div>
+        <div class="seat">Seat of the Furnace</div>
+        <p class="epitaph">A body of cracked obsidian, magma in every seam — what Chaos left burning when the water closed. Presides over risk. Every wager passes through his heat.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_reaper_2938.jpg" alt="Reaper — skull-masked gimbo with a bone scythe">
+        <h3>Reaper</h3>
+        <div class="tid">GIMBOZ #2938</div>
+        <div class="seat">Seat of the Trapdoor</div>
+        <p class="epitaph">Bone mask, black cowl, a scythe of vertebrae. Stands under the floor that opens. Collects what falls, files it carefully, forgets nothing.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_plague_doctor_2467.jpg" alt="Plague Doctor — beak-masked gimbo with vials">
+        <h3>Plague Doctor</h3>
+        <div class="tid">GIMBOZ #2467</div>
+        <div class="seat">Seat of the Physician</div>
+        <p class="epitaph">Beaked mask, coat of vials and instruments. Tends the ones who come back from Purgatory changed. Never removes the mask. Never says what he has seen down there.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_altair_1489.jpg" alt="Altair — white-hooded creed gimbo">
+        <h3>Altair</h3>
+        <div class="tid">GIMBOZ #1489</div>
+        <div class="seat">Seat of the Creed</div>
+        <p class="epitaph">White hood bearing the Church's mark, moves through crowds unseen in daylight. Carries the doctrine to the other worlds. Nothing is true; everything is recorded.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_white_ninja_1633.jpg" alt="White Ninja — white-wrapped shinobi gimbo">
+        <h3>White Ninja</h3>
+        <div class="tid">GIMBOZ #1633</div>
+        <div class="seat">Seat of the Seen Path</div>
+        <p class="epitaph">The blade that works in the open. Discipline, form, the visible half of every outcome. One of two hands of the same coin.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_black_ninja_2104.jpg" alt="Black Ninja — black-clad shinobi gimbo with red eyes">
+        <h3>Black Ninja</h3>
+        <div class="tid">GIMBOZ #2104</div>
+        <div class="seat">Seat of the Unseen Path</div>
+        <p class="epitaph">The blade that works in the dark. Everything that lands without being watched. The other hand. When both ninjas agree, the outcome was fair.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_symbiote_1077.jpg" alt="Symbiote — chrome-black fanged gimbo">
+        <h3>Symbiote</h3>
+        <div class="tid">GIMBOZ #1077</div>
+        <div class="seat">Seat of the Hunger</div>
+        <p class="epitaph">Chrome-black, all teeth. Proof of what happens when a Gimbo sticks its tongue out at the void and the void answers back. Kept on the Council as a warning, and because he wins.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_titan_2765.jpg" alt="Titan — purple gauntleted gimbo among the stars">
+        <h3>Titan</h3>
+        <div class="tid">GIMBOZ #2765</div>
+        <div class="seat">Seat of the Gauntlet</div>
+        <p class="epitaph">Purple, patient, wearing a golden gauntlet set with stones. Holds raw power and the knowledge of what it costs. Believes every ledger must balance. Perfectly, as all things should be.</p>
+      </figure>
+      <figure class="elder reveal">
+        <img src="assets/council_wild_2899.jpg" alt="Wild — feathered feral gimbo of the jungle">
+        <h3>Wild</h3>
+        <div class="tid">GIMBOZ #2899</div>
+        <div class="seat">The Empty Seat</div>
+        <p class="epitaph">Feathered, feral, gone. Walked out of the jungle once, won everything, was raptured mid-stare, and came back wrong — or right. Embodies the luck that cannot be summoned. His seat waits.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="plate" id="purgatory">
+  <div class="bg" style="background-image:url('assets/purgatory_antechamber.jpg')"></div>
+  <div class="veil"></div>
+  <div class="embers" aria-hidden="true"></div>
+  <div class="caption">
+    <span class="kicker smallcaps">Chapter the Fourth</span>
+    <h2>Purgatory</h2>
+    <div class="scripture reveal" style="text-align:left">
+      <p>Purgatory is not punishment. Purgatory is the <em>waiting room of selection</em> — the realm beneath the cathedral floor, where the trapdoor leads. A Gimbo there is not saved and not lost. It is <em>pending</em>.</p>
+      <p>But the Split was not gentle, and not every Gimbo reached the Record. Some fell through when the water closed. Some fell later — through bad wagers, broken beams, floors that opened and did not shut. They are down there now: the <em>Unrecorded</em>, wandering ring below ring, each circle deeper and stranger than the last. The deepest rings have never been described, because the Plague Doctor treats everyone who has seen them, and he does not take notes he is willing to share.</p>
+      <p class="verse">The Church considers an unflipped coin the only true sin.<br>A Gimbo trapped in Purgatory is a coin that <span class="green">cannot</span> flip.<br>This is why the Church sends rescue.</p>
+    </div>
+  </div>
+</section>
+
+<section id="missions">
+  <img class="stkr" src="assets/sticker_dice.png" alt="" style="width:150px;right:5%;top:8%;transform:rotate(10deg)">
+  <div class="wrap">
+    <span class="kicker smallcaps">Chapter the Fifth</span>
+    <h2>The Two Missions</h2>
+    <svg class="rule" viewBox="0 0 340 22"><line x1="0" y1="11" x2="140" y2="11" stroke="#a18a52" stroke-width="1"/><text x="170" y="16" text-anchor="middle" fill="#a18a52" font-size="14">✦</text><line x1="200" y1="11" x2="340" y2="11" stroke="#a18a52" stroke-width="1"/></svg>
+    <div class="scripture reveal">
+      <p>Why do they go? <em>Because a coin must be flipped.</em> An undecided creature only produces answers when it is put at stake. So the Church offers every Gimbo in the Record two roads, and asks its holder to choose. Both are service. Only one goes down.</p>
+    </div>
+    <div class="paths reveal">
+      <div class="path">
+        <span class="pk">The First Road — Upward</span>
+        <h3>Service to the Church</h3>
+        <p>The Gimbo remains in the cathedral and serves: tends the floating candles, carries the censers, holds the wheel steady, stands the long vigils. Quiet work. Visible work. Work the Council watches.</p>
+        <p>Service is paid in <em>GP — Gimboz Points</em>, marked beside the servant's name in the Record. What GP is for, the Church has not said. The Council knows. The Ice King has already frozen the answer, and it sits sealed in the Record waiting for its page to be read. The faithful serve anyway. That is what faith is.</p>
+        <div class="pay">Earns <b>GP</b> · purpose sealed · the Church notes everything</div>
+      </div>
+      <div class="path descent">
+        <span class="pk">The Second Road — Downward</span>
+        <h3>The Descent</h3>
+        <p>The Gimbo takes the trapdoor willingly. Down through the rings of Purgatory — past the waiting rooms, past the grey courts, into the circles where the Unrecorded wander — to find a lost Gimbo and lead it back up to the light. Every ring has its own trials, and every ring is deeper than the last.</p>
+        <p>The Church does not pay for descents. The world does. A rescuer surfaces holding <em>raw APE</em> — the coin of the apes, honest and immediate, pressed into its hands the moment it breaks the floor line with a saved soul in tow. The Church finds this arrangement fitting: the ledger of heaven is sealed, but the wages of the deep are paid on delivery.</p>
+        <div class="pay">Earns <b>RAW APE</b> · paid on surfacing · every soul counted</div>
+      </div>
+    </div>
+    <img class="reveal" src="assets/mission_pilgrimage.jpg" alt="A lone gimbo pilgrim crossing the shattered ruins" style="width:100%;margin-top:2.6rem;border:1px solid var(--rule)">
+    <div class="triptych reveal">
+      <div class="panel">
+        <span class="num">I</span>
+        <h3>Revelation</h3>
+        <p>Each outcome — win, loss, rescue, absurd draw — is read as scripture. The Record grows.</p>
+      </div>
+      <div class="panel">
+        <span class="num">II</span>
+        <h3>Salvation</h3>
+        <p>Every Gimbo led out of Purgatory is a coin returned to play. The Church does not always explain what it does with the saved. The saved do not always explain either.</p>
+      </div>
+      <div class="panel">
+        <span class="num">III</span>
+        <h3>Standing</h3>
+        <p>GP beside a name, APE in a servant's hands, a rescue in the ledger — the Council notes everything, and the Church's memory is long.</p>
+      </div>
+    </div>
+    <p class="verse reveal" style="text-align:center;border:none;padding:0;margin-top:2.6rem">Missions are not fair. They are not supposed to be.<br>Sending a pope to lose and a wandering fool to win is how the doctrine stays humble.</p>
+  </div>
+</section>
+
+<section id="first">
+  <img class="stkr" src="assets/sticker_beam.png" alt="" style="width:140px;right:5%;top:30%;transform:rotate(6deg)">
+  <div class="wrap">
+    <span class="kicker smallcaps">Chapter the Sixth</span>
+    <h2>The First Entry</h2>
+    <svg class="rule" viewBox="0 0 340 22"><line x1="0" y1="11" x2="140" y2="11" stroke="#a18a52" stroke-width="1"/><text x="170" y="16" text-anchor="middle" fill="#a18a52" font-size="14">✦</text><line x1="200" y1="11" x2="340" y2="11" stroke="#a18a52" stroke-width="1"/></svg>
+    <div class="first-grid reveal">
+      <img src="assets/gimbo_1.jpg" alt="GIMBOZ #1, the first entry in the Record">
+      <div class="scripture" style="margin-top:0">
+        <p><em>GIMBOZ #1.</em> The first name written when the Record was opened. Not the strongest, not the strangest, not a seat on the Council — just the one who happened to be standing closest when the pen came down.</p>
+        <p>The Church holds this up as the whole doctrine in one entry: nobody chose him, nothing qualified him, and yet forever and unchangeably he is <em>first</em>. Luck is judgment. The judgment was: <span class="green">you.</span></p>
+      </div>
+    </div>
+    <div class="record-strip reveal">
+      <span class="smallcaps" style="display:block;text-align:center">From the Record</span>
+      <div class="strip">
+        <figure><img src="assets/gimbo_42.jpg" alt="GIMBOZ #42"><figcaption>№ 42</figcaption></figure>
+        <figure><img src="assets/gimbo_777.jpg" alt="GIMBOZ #777"><figcaption>№ 777</figcaption></figure>
+        <figure><img src="assets/gimbo_1313.jpg" alt="GIMBOZ #1313"><figcaption>№ 1313</figcaption></figure>
+        <figure><img src="assets/gimbo_2222.jpg" alt="GIMBOZ #2222"><figcaption>№ 2222</figcaption></figure>
+        <figure><img src="assets/gimbo_3333.jpg" alt="GIMBOZ #3333"><figcaption>№ 3333</figcaption></figure>
+        <figure><img src="assets/gimbo_4001.jpg" alt="GIMBOZ #4001"><figcaption>№ 4001</figcaption></figure>
+      </div>
+      <p style="text-align:center;font-style:italic;color:var(--parchment-dim);font-size:.9rem;margin-top:1.4rem">Four thousand four hundred and forty-four seats. Every one different. Every one pending.</p>
+    </div>
+  </div>
+</section>
+
+<section id="service">
+  <img class="stkr" src="assets/sticker_crane.png" alt="" style="width:145px;left:4%;top:12%;transform:rotate(-8deg)">
+  <div class="wrap">
+    <span class="kicker smallcaps">Chapter the Seventh</span>
+    <h2>On Service</h2>
+    <svg class="rule" viewBox="0 0 340 22"><line x1="0" y1="11" x2="140" y2="11" stroke="#a18a52" stroke-width="1"/><text x="170" y="16" text-anchor="middle" fill="#a18a52" font-size="14">✦</text><line x1="200" y1="11" x2="340" y2="11" stroke="#a18a52" stroke-width="1"/></svg>
+    <div class="creed">
+      <article class="reveal">
+        <h3>Luck is Judgment</h3>
+        <p>Nothing lands by accident. The wheel is a court, the dice are witnesses, and every Friday the verdicts are read aloud.</p>
+      </article>
+      <article class="reveal">
+        <h3>Waiting is Work</h3>
+        <p>A Gimbo in vigil is not doing nothing. It is holding the question open, and earning GP for holding it. This is harder than it looks. Ask Golem.</p>
+      </article>
+      <article class="reveal">
+        <h3>No Coin Left Unflipped</h3>
+        <p>The unflipped coin is the only sin, and Purgatory is full of them. Going down after them is the holiest work the Church knows — which is why it is the one work the Church lets the world pay for.</p>
+      </article>
+      <article class="reveal">
+        <h3>The Outcome is the Sermon</h3>
+        <p>The Church does not promise its congregation victory. It promises them meaning — every result, however stupid, is entered in the Record and read as intended.</p>
+      </article>
+      <article class="reveal">
+        <p style="font-style:italic">The holder's part is simple: keep your Gimbo in the Record, choose its road when it is called, and do not pretend to understand the beam. <em>Nobody understands the beam. The Council understands the beam. The Council is not telling.</em></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="plate" id="worlds">
+  <div class="bg" style="background-image:url('assets/congregation_nave.jpg')"></div>
+  <div class="veil"></div>
+  <div class="caption">
+    <span class="kicker smallcaps">Chapter the Last</span>
+    <h2>The Swamp, the Nexus,<br>&amp; the Otherside</h2>
+    <div class="worlds" style="text-align:left">
+      <div class="world reveal">
+        <h3>Why the Swamp</h3>
+        <p>Because that is where the split happened. The Swamp is the ape homeland — scrap, driftwood, improvisation, creativity born from chaos — the one place where Chaos, arriving, found water instead of walls. Where the Kodas met Chaos with control and lost, the Swamp met it with mud and made something new. Holy water, in this Order, is swamp water.</p>
+      </div>
+      <div class="world reveal">
+        <h3>Why the Nexus</h3>
+        <p>Because the Nexus is where it all broke. The old Koda capital, shattered by the same Chaos that split the Swamp, now rebuilt one district at a time. The Church walks its congregation through the ruins as pilgrimage — out toward the rift that still hangs over the Temple District like an unhealed wound. The Gimboz were made by the Fall; the Nexus is the Fall's monument. They belong to each other.</p>
+      </div>
+      <div class="world reveal">
+        <h3>Why the Otherside</h3>
+        <p>Because the Otherside runs on the same two forces the Gimboz are made of. Soma creates. Chaos unmakes. Every world in the network is some local argument between the two — and a Gimbo is the argument in miniature, small enough to robe. The cathedral sits in the dark between worlds because that is the only honest place to worship an undecided universe: the exact point where it could still go either way.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="mark"><img src="assets/apechurch_logo.png" alt="Ape Church"></div>
+  <p class="no-rockets">No Rockets. No Promises. Only Frogs.</p>
+  <p class="fine">Gaming and wagering products live on Ape Church, which is restricted in some regions. Everything on this site is not. Nothing herein promises outcomes, rewards, or value. The Record promises only that it will be kept.</p>
+  <div class="links">
+    <a href="https://ape.church" target="_blank" rel="noopener">Ape Church</a>
+    <a href="https://opensea.io/collection/gimboznft" target="_blank" rel="noopener">The Record (OpenSea)</a>
+    <a href="https://x.com/apechurch" target="_blank" rel="noopener">@apechurch</a>
+  </div>
+  <p class="addr">0x81C9ce55E8214Fd0f5181FD3D38f52fD8c33Ec38 · APECHAIN · GIMBOZ — MMXXVI · The Order of the Swamp keeps its own counsel.</p>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('lit'); io.unobserve(e.target); }
+  }), {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ember particles
+  document.querySelectorAll('.embers').forEach(box => {
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement('i');
+      const dur = 9 + Math.random() * 10;
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.animationDuration = dur + 's';
+      s.style.animationDelay = (-Math.random() * dur) + 's';
+      s.style.setProperty('--drift', (Math.random() * 90 - 45) + 'px');
+      const sc = .5 + Math.random() * 1.1;
+      s.style.width = s.style.height = (5 * sc) + 'px';
+      box.appendChild(s);
+    }
+  });
+
+  // hero video: play once, rest on final frame
+  const hv = document.querySelector('header video');
+  if (hv) {
+    hv.addEventListener('ended', () => { hv.pause(); }, {once: true});
+    const tryPlay = () => { if (hv.paused && !hv.ended) hv.play().catch(() => {}); };
+    if (hv.readyState < 2) hv.load();
+    tryPlay();
+    setTimeout(tryPlay, 800);
+    ['click','scroll','touchstart','keydown'].forEach(ev =>
+      addEventListener(ev, tryPlay, {once: true, passive: true}));
+  }
+</script>
+</body>
+</html>

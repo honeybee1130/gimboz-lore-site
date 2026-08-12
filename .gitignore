@@ -1,0 +1,4 @@
+.vercel
+assets/*.png
+!assets/apechurch_logo.png
+!assets/sticker_*.png
