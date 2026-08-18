@@ -1,0 +1,44 @@
+{
+  "1": {
+    "label": "Vestment of the Split",
+    "category": "Avatar",
+    "description": "A robed Gimbo avatar, cut from the water the night the Swamp split. Wearable in the Otherside.",
+    "forms": {
+      "default": {
+        "glb": "https://relics.gimboz.example/glb/vestment_default.glb",
+        "image": "https://relics.gimboz.example/img/vestment_default.png"
+      },
+      "rapture": {
+        "glb": "https://relics.gimboz.example/glb/vestment_rapture.glb",
+        "image": "https://relics.gimboz.example/img/vestment_rapture.png"
+      }
+    }
+  },
+  "2": {
+    "label": "Censer of Standing",
+    "category": "Accessory",
+    "socket": "hand_r",
+    "description": "A swinging censer for the right hand. Ten exist. The smoke counts as testimony.",
+    "forms": {
+      "default": {
+        "glb": "https://relics.gimboz.example/glb/censer_default.glb",
+        "image": "https://relics.gimboz.example/img/censer_default.png"
+      },
+      "rapture": {
+        "glb": "https://relics.gimboz.example/glb/censer_lit.glb",
+        "image": "https://relics.gimboz.example/img/censer_lit.png"
+      }
+    }
+  },
+  "3": {
+    "label": "Vestment, Sealed by the Ice King",
+    "category": "Avatar",
+    "description": "The evolved vestment. Two base vestments and an APE fee go into the forge; this comes out. Nothing the Ice King seals may be amended.",
+    "forms": {
+      "default": {
+        "glb": "https://relics.gimboz.example/glb/vestment_sealed.glb",
+        "image": "https://relics.gimboz.example/img/vestment_sealed.png"
+      }
+    }
+  }
+}
