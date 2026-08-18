@@ -60,6 +60,7 @@ contract GimbozReliquary is ERC1155, Ownable, ReentrancyGuard {
     address public vault;
     uint16 public burnBps; // share of every APE fee sent to the Trapdoor
     uint256 public totalApeSunk;
+    uint256 public vaultAccrued; // APE owed to the vault after a failed push
 
     uint256 public nextDropId = 1;
     uint256 public nextRecipeId = 1;
@@ -83,6 +84,8 @@ contract GimbozReliquary is ERC1155, Ownable, ReentrancyGuard {
     event RecipeActiveSet(uint256 indexed id, bool active);
     event Transmuted(uint256 indexed recipeId, address indexed who, uint256 times);
     event ApeSunk(uint256 toTrapdoor, uint256 toVault);
+    event VaultAccrued(uint256 amount);
+    event VaultFlushed(uint256 amount);
 
     error UnknownDrop();
     error MintClosed();
@@ -143,7 +146,7 @@ contract GimbozReliquary is ERC1155, Ownable, ReentrancyGuard {
         if (qty == 0) revert ZeroQuantity();
         Drop storage d = _drop(id);
         if (!d.mintOpen) revert MintClosed();
-        if (d.minted + qty > d.maxSupply) revert SupplyExhausted();
+        if (uint256(d.minted) + qty > d.maxSupply) revert SupplyExhausted();
         if (msg.value != uint256(d.priceApe) * qty) revert WrongPayment();
         d.minted += qty;
         _sink(msg.value);
@@ -156,7 +159,7 @@ contract GimbozReliquary is ERC1155, Ownable, ReentrancyGuard {
     function awardPrize(uint256 id, address to, uint64 qty) external onlyOwner {
         if (qty == 0) revert ZeroQuantity();
         Drop storage d = _drop(id);
-        if (d.minted + qty > d.maxSupply) revert SupplyExhausted();
+        if (uint256(d.minted) + qty > d.maxSupply) revert SupplyExhausted();
         d.minted += qty;
         _mint(to, id, qty, "");
         emit PrizeAwarded(id, to, qty);
@@ -230,7 +233,20 @@ contract GimbozReliquary is ERC1155, Ownable, ReentrancyGuard {
         burnBps = newBps;
     }
 
-    /// @dev Split an APE fee between the Trapdoor (burn) and the Vault.
+    /// @notice Retry delivery of APE that accrued while the vault was
+    ///         rejecting pushes. Callable by anyone; goes to the current vault.
+    function flushVault() external nonReentrant {
+        uint256 amount = vaultAccrued;
+        require(amount > 0, "nothing accrued");
+        vaultAccrued = 0;
+        (bool ok,) = vault.call{value: amount}("");
+        require(ok, "vault sealed");
+        emit VaultFlushed(amount);
+    }
+
+    /// @dev Split an APE fee between the Trapdoor (burn) and the Vault. A
+    ///      vault that rejects the push must never brick mints, so its share
+    ///      accrues in the contract for a later flushVault() instead.
     function _sink(uint256 amount) internal {
         uint256 toTrapdoor = (amount * burnBps) / 10_000;
         uint256 toVault = amount - toTrapdoor;
@@ -241,7 +257,10 @@ contract GimbozReliquary is ERC1155, Ownable, ReentrancyGuard {
         }
         if (toVault > 0) {
             (bool ok,) = vault.call{value: toVault}("");
-            require(ok, "vault sealed");
+            if (!ok) {
+                vaultAccrued += toVault;
+                emit VaultAccrued(toVault);
+            }
         }
         emit ApeSunk(toTrapdoor, toVault);
     }

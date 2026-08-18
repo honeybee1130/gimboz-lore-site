@@ -51,11 +51,26 @@ describe("GimbozReliquary", () => {
       expect(await reliquary.uri(1)).to.equal("https://relics.gimboz.example/api/relics/1");
     });
 
-    it("has no way to raise a cap after creation (scarcity is credible)", async () => {
-      const { reliquary } = await loadFixture(deployWithDrops);
-      expect(reliquary.interface.fragments.some(
-        (f) => f.type === "function" && /supply/i.test(f.name) && /set|raise|update/i.test(f.name)
-      )).to.equal(false);
+    it("caps are immutable and binding: once minted out, every path refuses", async () => {
+      const { reliquary, collector, winner } = await loadFixture(deployWithDrops);
+      const c = reliquary.connect(collector);
+      // mint drop 2 (cap 10) fully out
+      await c.mint(2, 10, { value: ethers.parseEther("20") });
+      // no path can produce an 11th: public mint, owner prize, transmute output
+      await expect(c.mint(2, 1, { value: ethers.parseEther("2") }))
+        .to.be.revertedWithCustomError(reliquary, "SupplyExhausted");
+      await expect(reliquary.awardPrize(2, winner.address, 1))
+        .to.be.revertedWithCustomError(reliquary, "SupplyExhausted");
+      await reliquary.createRecipe(1, 1, 2, 0);
+      await c.mint(1, 1, { value: ethers.parseEther("10") });
+      await expect(c.transmute(1, 1))
+        .to.be.revertedWithCustomError(reliquary, "SupplyExhausted");
+      // owner state changes don't move the cap
+      await reliquary.setMintOpen(2, false);
+      await reliquary.setMintOpen(2, true);
+      const d = await reliquary.drops(2);
+      expect(d.maxSupply).to.equal(10);
+      expect(await reliquary.remaining(2)).to.equal(0);
     });
   });
 
@@ -176,6 +191,36 @@ describe("GimbozReliquary", () => {
   });
 
   describe("treasury policy", () => {
+    it("a sealed vault never bricks mints — its share accrues, then flushes", async () => {
+      const { reliquary, vault, collector } = await loadFixture(deployWithDrops);
+      // a contract with no receive/fallback rejects native APE pushes;
+      // a second Reliquary instance is exactly that
+      const Sealed = await ethers.getContractFactory("GimbozReliquary");
+      const sealed = await Sealed.deploy("x/", vault.address);
+      await reliquary.setVault(sealed.target);
+
+      // mint still succeeds; the vault leg accrues instead of reverting
+      await expect(
+        reliquary.connect(collector).mint(1, 1, { value: ethers.parseEther("10") })
+      ).to.emit(reliquary, "VaultAccrued").withArgs(ethers.parseEther("5"));
+      expect(await reliquary.vaultAccrued()).to.equal(ethers.parseEther("5"));
+      // trapdoor leg still burned
+      expect(await reliquary.totalApeSunk()).to.equal(ethers.parseEther("5"));
+
+      // flush fails while the vault is still sealed
+      await expect(reliquary.flushVault()).to.be.revertedWith("vault sealed");
+
+      // repoint to a working vault; anyone can flush the accrued APE
+      await reliquary.setVault(vault.address);
+      const before = await ethers.provider.getBalance(vault.address);
+      await expect(reliquary.connect(collector).flushVault())
+        .to.emit(reliquary, "VaultFlushed").withArgs(ethers.parseEther("5"));
+      expect((await ethers.provider.getBalance(vault.address)) - before)
+        .to.equal(ethers.parseEther("5"));
+      expect(await reliquary.vaultAccrued()).to.equal(0);
+      expect(await ethers.provider.getBalance(reliquary.target)).to.equal(0);
+    });
+
     it("burn share is adjustable but capped at 100%", async () => {
       const { reliquary, vault, collector } = await loadFixture(deployWithDrops);
       await expect(reliquary.setBurnBps(10001)).to.be.revertedWith("bps > 100%");

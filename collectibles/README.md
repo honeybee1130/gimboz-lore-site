@@ -29,8 +29,10 @@ scripts/deploy.js               deploy + seed demo drops (Curtis testnet)
   side of scarcity.
 - **APE sinks** — every fee is split by `burnBps` between the **Trapdoor**
   (`0x…dEaD`, provably burned, tracked in `totalApeSunk`) and the **Community
-  Vault**. The contract itself never holds funds. Default split 50/50,
-  adjustable, capped at 100%.
+  Vault**. Default split 50/50, adjustable, capped at 100%. The contract
+  holds nothing in normal operation; if the vault ever rejects a push, that
+  share accrues in `vaultAccrued` (mints keep working) until anyone calls
+  `flushVault()`.
 - **Forge & fusion** — `Recipe`s: burn N of one drop + APE fee → mint 1 of
   another drop (e.g. 2× Vestment + 5 APE → 1× Sealed Vestment). Sinks NFT
   supply *and* APE, respects the output drop's cap.
